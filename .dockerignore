@@ -1,0 +1,4 @@
+*
+!*.py
+!report.json
+!requirements.txt
