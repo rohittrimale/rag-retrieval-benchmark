@@ -16,3 +16,6 @@ __pycache__/
 local.json
 semantic.json
 ci.json
+
+.cache/
+scifact-local.json

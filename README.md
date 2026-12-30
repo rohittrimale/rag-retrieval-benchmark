@@ -78,3 +78,53 @@ docker run --rm -p 127.0.0.1:8000:8000 retrieval-lab python -m uvicorn api:app -
 ```
 
 The GitHub Actions workflow runs pytest and a short CLI pass on Windows and Ubuntu after push or pull request. No keys are required. Review staged files and author metadata before publishing.
+
+## Public test set · real sentence embeddings
+
+This separate experiment uses the [BEIR SciFact archive](https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip), [SciFact project](https://github.com/allenai/scifact), [BEIR evaluation project](https://github.com/beir-cellar/beir) and [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41). See [scifact-report.json](scifact-report.json) for the compact results. The public section in Streamlit displays this file. Its radio buttons select measured runs. The API and teaching sliders still use the small offline corpus.
+
+### Reproduce on Windows
+
+Install Python 3.13 x64 and check that curl.exe is on PATH. Keep this environment separate from the dashboard. The first run downloads public files without a token and can take several minutes on CPU.
+
+```powershell
+py -3.13 -m venv .venv-real
+$real = ".\.venv-real\Scripts\python.exe"
+& $real -m pip install -r scifact-windows-lock.txt
+& $real -m pip check
+$env:OPENBLAS_NUM_THREADS = "1"
+$env:HF_HUB_OFFLINE = "1"
+& $real scifact.py
+Get-Content scifact-local.json
+```
+
+1. **Read judgments.** The script checks the archive SHA-256, maps corpus IDs to array positions and takes only questions in qrels/test.tsv. Each of the 300 claims has one or more positive judgments, 339 in total. Unjudged documents count as nonrelevant. This tests retrieval of evidence, regardless of whether it supports or contradicts a claim.
+2. **Encode once.** curl downloads files from a fixed revision. The model loader only reads local files. Each document combines title and abstract. The same encoder processes claims separately, truncating inputs to 256 tokens. Sorting by length reduces padding. The script restores original ordering and normalizes the float32 vectors. Cached batches under .cache allow a restart. For a cold rerun rename .cache before starting.
+3. **Hold inputs fixed.** NumPy, FAISS IndexFlatIP and USearch cos exact each score all 5,183 documents for each question. The shared ranking and tie rule above selects ten. Mean overlap counts common document IDs divided by ten. It ignores order within the top ten.
+4. **Apply the original 0.70 cutoff.** No threshold tuning on test labels. Raw deliberately repeats the higher-is-better mistake on cosine distance. Aware converts cosine distance first. No backfill. Precision divides by ten and recall by the actual number of positives for each claim. nDCG uses binary gains and the ideal ordering of that claim’s positives.
+5. **Read timings cautiously.** One warmup then one timed full retrieval per question per engine. The fixed engine order, CPU load, numerical libraries and different wrapper work affect timings. These measurements exclude shared ranking, encoding and filtering. The matrix byte count covers only stored document floats. No index footprint or end-to-end serving claims.
+
+### Container checks
+
+The Docker image serves the teaching demo and both saved reports. The large model, archive and embedding environment stay outside the image. The Docker job builds the image, runs pytest including Streamlit AppTest, then starts separate dashboard and API containers and checks health and evaluation responses. To exercise locally, run the Docker commands above in separate terminals, then:
+
+```powershell
+docker run --rm retrieval-lab python -m pytest -q
+Invoke-RestMethod http://127.0.0.1:8501/_stcore/health
+(Invoke-RestMethod http://127.0.0.1:8000/evaluate).summary
+```
+
+### Measured SciFact results
+
+| Filter | Precision@10 | Recall@10 | nDCG@10 | Mean kept |
+|---|---:|---:|---:|---:|
+| All engines without cutoff | 0.08833 | 0.78333 | 0.64508 | 10 |
+| USearch raw distance ≥ 0.70 | 0.00033 | 0.00333 | 0.00167 | 0.297 |
+| All engines similarity ≥ 0.70 | 0.02000 | 0.17861 | 0.17356 | 0.377 |
+
+All three engines returned the same top-ten sets on every question. NumPy and FAISS raw equal their aware results. Converting distance restored agreement, but the preset cutoff discarded most relevant evidence. With only 339 known positives across 300 queries, even perfect retrieval can fill at most 339 of 3,000 precision slots. Choose future thresholds on separate validation data.
+
+Median / p95 milliseconds for warm full retrieval on a Ryzen 5 3500U were 1.98 / 3.61 for NumPy, 2.61 / 4.52 for FAISS and 7.89 / 11.97 for USearch. The document matrix occupied 7,961,088 bytes before index overhead.
+
+After running the encoder, use `& $real verify_scifact.py scifact-local.json` to check norms and independently recompute the nine rows with dense matrix multiplication. The saved report passed this check. Linux wheel resolution passed a dry run. Docker build and runtime checks remain pending on a Docker-capable host.
+

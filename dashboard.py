@@ -52,3 +52,15 @@ with timing:
     st.write(report["platform"], report["utc"], report["embedding"])
     st.dataframe(report["measurements"], hide_index=True, width="stretch")
     st.caption(report["caveat"] + " Times in microseconds. Tiny inputs emphasize wrapper overhead.")
+
+public_path = Path(__file__).with_name("scifact-report.json")
+if public_path.exists():
+    public = json.loads(public_path.read_text(encoding="utf8"))
+    st.divider()
+    st.subheader("Public benchmark · SciFact test")
+    st.caption("Saved MiniLM CPU run · 5,183 abstracts · 300 questions · fixed k = 10 and cutoff = 0.70. Sidebar controls only affect the teaching examples.")
+    mode = st.radio("Filter on the public run", ["unfiltered", "raw", "aware"], horizontal=True)
+    st.dataframe([dict(engine=name, **values["quality"][mode])
+                  for name, values in public["engines"].items()], hide_index=True, width="stretch")
+    st.caption("Precision and recall use binary judgments. Returned is mean passages per query. Raw distance ≥ 0.70 favors distant matches.")
+    st.download_button("Download SciFact results", public_path.read_bytes(), "scifact-report.json", "application/json")

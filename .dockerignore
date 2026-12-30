@@ -2,3 +2,4 @@
 !*.py
 !report.json
 !requirements.txt
+!scifact-report.json

@@ -17,3 +17,20 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m pytest -q
       - run: python benchmark.py --repeats 2 --out ci.json
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t retrieval-lab .
+      - run: docker run --rm retrieval-lab python -m pytest -q
+      - name: Check dashboard and API
+        run: |
+          docker run -d --name dashboard -p 127.0.0.1:8501:8501 retrieval-lab
+          docker run -d --name api -p 127.0.0.1:8000:8000 retrieval-lab python -m uvicorn api:app --host 0.0.0.0 --port 8000
+          curl --retry 12 --retry-delay 2 --retry-all-errors -fsS http://localhost:8501/_stcore/health | grep -q ok
+          curl --retry 12 --retry-delay 2 --retry-all-errors -fsS http://localhost:8000/evaluate | python -c "import json,sys; assert len(json.load(sys.stdin)['summary']) == 9"
+      - if: always()
+        run: |
+          docker logs dashboard || true
+          docker logs api || true
+          docker rm -f dashboard api || true

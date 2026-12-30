@@ -1,0 +1,103 @@
+{
+  "dataset": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip",
+  "sha256": "536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165",
+  "split": "test",
+  "documents": 5183,
+  "questions": 300,
+  "positives": 339,
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "max_tokens": 256,
+  "dimensions": 384,
+  "k": 10,
+  "threshold": 0.7,
+  "python": "3.13.15",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "versions": {
+    "torch": "2.16.0",
+    "sentence-transformers": "6.3.0",
+    "transformers": "5.27.1",
+    "faiss-cpu": "1.16.1",
+    "usearch": "2.26.6",
+    "numpy": "2.6.0"
+  },
+  "matrix_bytes": 7961088,
+  "timing": "Warm full search per question excluding encoding and shared sort/filter",
+  "engines": {
+    "NumPy": {
+      "median_ms": 1.9763,
+      "p95_ms": 3.607115,
+      "mean_top_k_overlap_with_numpy": 1.0,
+      "quality": {
+        "unfiltered": {
+          "precision": 0.08833333333333332,
+          "recall": 0.7833333333333333,
+          "ndcg": 0.6450816521455776,
+          "returned": 10.0
+        },
+        "raw": {
+          "precision": 0.02,
+          "recall": 0.17861111111111108,
+          "ndcg": 0.17355726404345406,
+          "returned": 0.37666666666666665
+        },
+        "aware": {
+          "precision": 0.02,
+          "recall": 0.17861111111111108,
+          "ndcg": 0.17355726404345406,
+          "returned": 0.37666666666666665
+        }
+      }
+    },
+    "FAISS": {
+      "median_ms": 2.6112,
+      "p95_ms": 4.522495,
+      "mean_top_k_overlap_with_numpy": 1.0,
+      "quality": {
+        "unfiltered": {
+          "precision": 0.08833333333333332,
+          "recall": 0.7833333333333333,
+          "ndcg": 0.6450816521455776,
+          "returned": 10.0
+        },
+        "raw": {
+          "precision": 0.02,
+          "recall": 0.17861111111111108,
+          "ndcg": 0.17355726404345406,
+          "returned": 0.37666666666666665
+        },
+        "aware": {
+          "precision": 0.02,
+          "recall": 0.17861111111111108,
+          "ndcg": 0.17355726404345406,
+          "returned": 0.37666666666666665
+        }
+      }
+    },
+    "USearch": {
+      "median_ms": 7.885199999999999,
+      "p95_ms": 11.97044,
+      "mean_top_k_overlap_with_numpy": 1.0,
+      "quality": {
+        "unfiltered": {
+          "precision": 0.08833333333333332,
+          "recall": 0.7833333333333333,
+          "ndcg": 0.6450816521455776,
+          "returned": 10.0
+        },
+        "raw": {
+          "precision": 0.0003333333333333334,
+          "recall": 0.0033333333333333335,
+          "ndcg": 0.0016666666666666668,
+          "returned": 0.2966666666666667
+        },
+        "aware": {
+          "precision": 0.02,
+          "recall": 0.17861111111111108,
+          "ndcg": 0.17355726404345406,
+          "returned": 0.37666666666666665
+        }
+      }
+    }
+  }
+}
