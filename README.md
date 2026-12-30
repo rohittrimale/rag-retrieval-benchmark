@@ -213,3 +213,13 @@ To stop the two containers when finished
 ~~~powershell
 & $docker --host npipe:////./pipe/dockerDesktopLinuxEngine stop vectorlab-ui vectorlab-api
 ~~~
+
+## Streamlit Community Cloud
+
+Deploy from the public repository using branch `main` and entry point
+`cloud/streamlit_app.py`. Select Python 3.13 in Advanced settings. The
+entry point forces sample-only mode and uses CPU-only PyTorch. No secrets
+are required. The first search downloads pinned model weights from
+Hugging Face and may take time. Cloud resources are shared and model
+loads can be slow. The cloud worker retains one model at a time to reduce
+memory usage. The local and Docker entry points remain available.

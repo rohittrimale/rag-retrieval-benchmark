@@ -15,6 +15,8 @@ def serve():
         try:
             name, inputs = json.loads(line)
             cross = name == "TinyBERT"
+            if os.environ.get("VECTORLAB_CLOUD") == "1" and name not in models:
+                models.clear()
             if name not in models:
                 cls = CrossEncoder if cross else SentenceTransformer
                 models[name] = cls(prepare(name), device="cpu", local_files_only=True)
@@ -33,3 +35,4 @@ def serve():
 
 if __name__ == "__main__":
     serve()
+
