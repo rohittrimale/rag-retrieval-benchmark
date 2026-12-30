@@ -1,3 +1,60 @@
+---
+title: Vectorlab
+sdk: docker
+app_port: 8501
+---
+# Vectorlab · Search lab
+
+[Model comparison](previews/compare.png) · [Uploaded documents](previews/query.png) · [Reranking](previews/reranked.png) · [Threshold tuning](previews/tuning.png)
+
+The Search lab tab runs local neural retrieval. Benchmark shows saved SciFact measurements. Playground and the FastAPI endpoints remain the deterministic teaching demo.
+
+## Start the complete app on Windows
+
+Use Python 3.13 x64, PowerShell and curl.exe in the project directory. The UI and inference worker have separate environments. Skip environment creation if already installed.
+
+```powershell
+py -3.13 -m venv .venv
+py -3.13 -m venv .venv-real
+.\.venv\Scripts\python.exe -m pip install -r windows-lock.txt
+.\.venv-real\Scripts\python.exe -m pip install -r scifact-windows-lock.txt
+.\.venv\Scripts\python.exe models.py
+$env:REAL_MODELS = "1"
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m streamlit run dashboard.py --server.address=127.0.0.1
+```
+
+Open [Search lab in Vectorlab](http://127.0.0.1:8501/) using the Search lab tab. The first model load can take minutes. models.py fetches pinned safetensors and configuration files into ignored .cache. No hosted inference service is used. On Linux use the Docker image below. Its single Python environment includes both sets of dependencies.
+
+## Walk through a retrieval experiment
+
+1. **Build the corpus.** Try the 18 help-center passages, or replace them with up to five UTF-8 TXT/MD or text PDFs totaling 5 MB. Each PDF has a 40-page limit. Scans need external OCR. Text splits into 75-word chunks with 15 words of overlap within each page, up to 100 chunks. Expand the source table to inspect IDs. Very long tokens can be truncated by the models.
+2. **Search.** Ask “How do I get a refund for a payment?” BM25 uses case-folded word tokens, k1 = 1.5 and b = 0.75. Zero means no keyword match. Both [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) and [paraphrase-MiniLM-L3-v2](https://huggingface.co/sentence-transformers/paraphrase-MiniLM-L3-v2) encode query and chunks independently. Dot products of normalized vectors give cosine similarities. The comparison shows up to five results per column.
+3. **Fuse rankings.** Each positive BM25 match and each dense result from the selected encoder contributes 1/(60 + one-based rank). Scores add per chunk. Stable ties follow input order. Selecting another hybrid encoder requires pressing Search passages again.
+4. **Rerank.** [TinyBERT](https://huggingface.co/cross-encoder/ms-marco-TinyBERT-L-2-v2) reads query and passage together for the best ten fused candidates. Logits may be negative and are not probabilities. Compare rank changes within the same candidate pool. No improvement is assumed.
+5. **Label before tuning.** Inspect the built-in positives or upload a UTF-8 CSV for your exact chunk order. Use distinct questions, complete positive sets and one-based IDs separated by spaces. Up to 100 questions and 100 KB. The following example assumes that chunks 1 and 2 discuss refunds and 3 discusses delivery.
+
+```csv
+query,relevant,split
+How do refunds work?,1 2,validation
+Where is my parcel?,3,test
+```
+
+6. **Optimize threshold.** This is dense-only retrieval across all chunks. The script searches cosine cutoffs from −1 to 1 by 0.01 using validation macro F1. Per query F1 = twice the number of relevant hits divided by the sum of returned and relevant counts. Empty results score zero. The lowest maximizing cutoff wins. Only then does the script encode test questions and report test precision, recall and F1 at 0.70 and the chosen cutoff. Unlisted chunks count as negatives. Exact duplicate queries are rejected. Keep paraphrases and related topics in one split yourself. Do not select models or revise labels based on test scores.
+
+| Built-in corpus · 3 validation and 3 test queries | Cutoff | Validation F1 | Test F1 at 0.70 | Tuned test F1 |
+|---|---:|---:|---:|---:|
+| MiniLM L6 | 0.40 | 0.889 | 0.600 | 0.775 |
+| MiniLM L3 | 0.59 | 0.700 | 0.600 | 0.700 |
+
+The six authored queries alternate between validation and test in dataset.py order. Each has three positives. These CPU results illustrate calibration on tiny samples. They are separate from SciFact and do not establish model superiority.
+
+7. **Clear workspace.** Uploads, labels and results stay in Streamlit session memory. The shared local worker processes text in memory through serialized pipes. No document index is saved. Clearing resets application state without guaranteeing secure memory erasure. On a hosted instance the server receives files. Only use trusted, nonsensitive documents. This prototype has no authentication, per-user quotas or sandboxed PDF parser. Use a sample-only or access-controlled environment before exposing uploads to strangers.
+
+## Deployment status
+
+This repository includes Docker Spaces metadata and a CPU Dockerfile with pinned pretrained snapshots. It is configured for a non-root user on port 8501. Docker defaults to sample-only mode. For trusted local uploads use docker run --rm -e VECTORLAB_SAMPLE_ONLY=0 -p 127.0.0.1:8501:8501 retrieval-lab. The CI Docker job builds the image, exercises real models and probes the UI and API. Docker and a signed-in hosting account were unavailable during local verification. No live public URL or successful container build is claimed. For a local container use the Docker commands below, preferably with loopback-only port mappings.
+
 # Same ranking, opposite scores
 
 A retrieval-only RAG lab by Rohit Trimalle. Inspired by [Sentence Transformers issue 4377](https://github.com/huggingface/sentence-transformers/issues/4377). This independent demonstration makes no claim about upstream behavior or fixes.
@@ -126,6 +183,8 @@ All three engines returned the same top-ten sets on every question. NumPy and FA
 
 Median / p95 milliseconds for warm full retrieval on a Ryzen 5 3500U were 1.98 / 3.61 for NumPy, 2.61 / 4.52 for FAISS and 7.89 / 11.97 for USearch. The document matrix occupied 7,961,088 bytes before index overhead.
 
-After running the encoder, use `& $real verify_scifact.py scifact-local.json` to check norms and independently recompute the nine rows with dense matrix multiplication. The saved report passed this check. Linux wheel resolution passed a dry run. Docker build and runtime checks remain pending on a Docker-capable host.
+After running the encoder, use `& $real verify_scifact.py scifact-local.json` to check norms and independently recompute the nine rows with dense matrix multiplication. The saved report passed this check. The original teaching-only dependencies passed a Linux wheel dry run. Docker build and runtime checks remain pending on a Docker-capable host.
+
+
 
 

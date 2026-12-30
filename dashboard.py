@@ -59,6 +59,8 @@ html("""<style>
 .axis{font-size:10px}.stApp [role=tablist]{gap:13px}
 .stApp [role=tab] p{font-size:13px}.flow{display:grid}.flow>span{transform:rotate(90deg);justify-self:center}
 }
+button[kind*="primary" i] p,button[kind*="primary" i]{color:#081e20!important;font-weight:650!important}
+.stApp [data-testid=stCaptionContainer] p{color:#a6b7ce!important}
 </style>""")
 html("""<div class="top"><div class="brand"><span class="logo"><i></i><i></i><i></i></span>Vectorlab
 <span class="by">Rohit Trimalle</span></div><a href="https://github.com/rohittrimale" target="_blank">GitHub profile ↗</a></div>""")
@@ -84,7 +86,10 @@ def chart(labels, values, maximum, fmt, palette=colors):
     return f'<div class="plot">{rows}<div></div><div class="axis">{ticks}</div></div>'
 
 
-overview, performance, play, method = st.tabs(["Benchmark", "Engines", "Playground", "Method"])
+overview, workspace, performance, play, method = st.tabs(["Benchmark", "Search lab", "Engines", "Playground", "Method"])
+with workspace:
+    from studio import studio
+    studio()
 with overview:
     html("""<div class="tag">SciFact &nbsp; / &nbsp; Measured CPU run</div>
     <div class="title">Same ranking, opposite scores</div>
@@ -174,6 +179,8 @@ with method:
     st.caption("This evaluates retrieval only. The playground uses separate offline examples and never changes the saved public measurements.")
     st.markdown("[SciFact dataset](https://github.com/allenai/scifact) · [BEIR](https://github.com/beir-cellar/beir) · [MiniLM model](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)")
     st.json(public, expanded=False)
+
+
 
 
 
