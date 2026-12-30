@@ -1,11 +1,16 @@
----
-title: Vectorlab
-sdk: docker
-app_port: 8501
----
-# Vectorlab · Search lab
+# Vectorlab · RAG retrieval lab
 
-**[🚀 Open the live Vectorlab demo](https://vectorlab-rohittrimale.streamlit.app/)**
+Explore hybrid search, pretrained embeddings, cross-encoder reranking and retrieval evaluation in an interactive lab.
+
+[**Open the live demo**](https://vectorlab-rohittrimale.streamlit.app/) · [35-second walkthrough](docs/vectorlab-walkthrough.mp4) · [Technical write-up](docs/score-direction.md)
+
+[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Tests](https://github.com/rohittrimale/rag-retrieval-benchmark/actions/workflows/test.yml/badge.svg)](https://github.com/rohittrimale/rag-retrieval-benchmark/actions/workflows/test.yml)
+
+[![Vectorlab benchmark dashboard](previews/desktop.png)](https://vectorlab-rohittrimale.streamlit.app/)
+
+**Measured on SciFact:** Recall@10 was **78.33%** without a cutoff, **0.33%** with an intentionally incorrect USearch distance filter, and **17.86%** with the corrected similarity filter at 0.70. These results cover 300 test queries. The fixed cutoff was not tuned on test labels.
+
+The public demo is sample-only. Model downloads on first search can take time. Run locally for document uploads and threshold tuning.
 
 [Model comparison](previews/compare.png) · [Uploaded documents](previews/query.png) · [Reranking](previews/reranked.png) · [Threshold tuning](previews/tuning.png)
 
@@ -55,7 +60,7 @@ The six authored queries alternate between validation and test in dataset.py ord
 
 ## Deployment status
 
-This repository includes Docker Spaces metadata and a CPU Dockerfile with pinned pretrained snapshots. It is configured for a non-root user on port 8501. Docker defaults to sample-only mode. For trusted local uploads use docker run --rm -e VECTORLAB_SAMPLE_ONLY=0 -p 127.0.0.1:8501:8501 retrieval-lab. The CI Docker job builds the image, exercises real models and probes the UI and API. Docker and a signed-in hosting account were unavailable during local verification. No live public URL or successful container build is claimed. For a local container use the Docker commands below, preferably with loopback-only port mappings.
+The CPU Dockerfile is configured for a non-root user on port 8501. Docker defaults to sample-only mode. For trusted local uploads use docker run --rm -e VECTORLAB_SAMPLE_ONLY=0 -p 127.0.0.1:8501:8501 retrieval-lab. The CI Docker job builds the image, exercises real models and probes the UI and API. The [public demo](https://vectorlab-rohittrimale.streamlit.app/) runs on Streamlit Community Cloud. Local Docker verification is documented below.
 
 # Same ranking, opposite scores
 
@@ -185,7 +190,7 @@ All three engines returned the same top-ten sets on every question. NumPy and FA
 
 Median / p95 milliseconds for warm full retrieval on a Ryzen 5 3500U were 1.98 / 3.61 for NumPy, 2.61 / 4.52 for FAISS and 7.89 / 11.97 for USearch. The document matrix occupied 7,961,088 bytes before index overhead.
 
-After running the encoder, use `& $real verify_scifact.py scifact-local.json` to check norms and independently recompute the nine rows with dense matrix multiplication. The saved report passed this check. The original teaching-only dependencies passed a Linux wheel dry run. Docker build and runtime checks remain pending on a Docker-capable host.
+After running the encoder, use `& $real verify_scifact.py scifact-local.json` to check norms and independently recompute the nine rows with dense matrix multiplication. The saved report passed this check. Docker build and runtime checks were completed on Windows as documented below.
 
 
 
