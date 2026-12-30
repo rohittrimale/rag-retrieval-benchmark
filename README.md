@@ -188,3 +188,28 @@ After running the encoder, use `& $real verify_scifact.py scifact-local.json` to
 
 
 
+
+## Windows Docker verification
+
+Built locally with Docker Desktop 4.103.0 and Linux Engine 29.10.2.
+The initial image export caused severe memory pressure on this PC. A retry
+reused the cached build layers and succeeded with an uncompressed image export.
+
+~~~powershell
+$docker = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin\docker.exe"
+& $docker --host npipe:////./pipe/dockerDesktopLinuxEngine buildx build --progress plain --output 'type=image,name=vectorlab:local,store=true,unpack=true,compression=uncompressed' .
+& $docker --host npipe:////./pipe/dockerDesktopLinuxEngine run --rm -e REAL_MODELS=1 vectorlab:local python -m pytest -q -p no:cacheprovider
+~~~
+
+The full suite passed 12 tests. The dashboard at http://127.0.0.1:8502/
+returned HTTP 200 and its health endpoint returned ok. A browser search
+verified sample-only mode and TinyBERT reranking. The API at
+http://127.0.0.1:8001/docs returned HTTP 200, and /evaluate returned nine
+summary rows. Both containers are bound to loopback. The image defaults to
+sample-only mode. The original app may be started separately on port 8501.
+
+To stop the two containers when finished
+
+~~~powershell
+& $docker --host npipe:////./pipe/dockerDesktopLinuxEngine stop vectorlab-ui vectorlab-api
+~~~
