@@ -5,6 +5,8 @@ app_port: 8501
 ---
 # Vectorlab · Search lab
 
+**[🚀 Open the live Vectorlab demo](https://vectorlab-rohittrimale.streamlit.app/)**
+
 [Model comparison](previews/compare.png) · [Uploaded documents](previews/query.png) · [Reranking](previews/reranked.png) · [Threshold tuning](previews/tuning.png)
 
 The Search lab tab runs local neural retrieval. Benchmark shows saved SciFact measurements. Playground and the FastAPI endpoints remain the deterministic teaching demo.
