@@ -24,7 +24,7 @@ $python = ".\.venv\Scripts\python.exe"
 & $python -m streamlit run dashboard.py --server.address=127.0.0.1
 ```
 
-4. Visit [Streamlit](http://127.0.0.1:8501). Start with Score explorer. In Retrieval quality choose a question and lower the cutoff to 0.45. Compare which relevant passages return. Change k to 2 and inspect the denominators below. The performance tab always reads the saved report.
+4. Visit [Streamlit](http://127.0.0.1:8501). Start with Benchmark, then open Playground. Choose a question and lower the cutoff to 0.45. Compare which relevant passages return. Change k to 2 and inspect the denominators below. Engines shows measured latency and the offline timing table.
 5. In a second PowerShell in the same folder start the offline API. Visit [interactive docs](http://127.0.0.1:8000/docs) to run GET /demo, /health or [/evaluate](http://127.0.0.1:8000/evaluate?k=3&threshold=0.7). Ctrl+C stops each foreground server.
 
 ```powershell
@@ -68,7 +68,7 @@ benchmark.py warms each engine with six queries then times 100 passes, 600 singl
 ## Further experiments
 
 - Run `& $python benchmark.py` to replace report.json with another default run, then `& $python chart.py` to regenerate the PNG. Update any quoted measurements before sharing.
-- Optional CPU embeddings require an additional installation and first-run model download. Use `& $python -m pip install sentence-transformers` then `& $python benchmark.py --semantic --out semantic.json`. Compare all-MiniLM-L6-v2 with the word counts using identical labels. This optional path is outside the tested lock. The dashboard and API use word counts.
+- Optional CPU embeddings require an additional installation and first-run model download. Use `& $python -m pip install sentence-transformers` then `& $python benchmark.py --semantic --out semantic.json`. Compare all-MiniLM-L6-v2 with the word counts using identical labels. This optional path is outside the tested lock. The Playground and API use word counts.
 - Docker with Linux containers from the repo root
 
 ```powershell
@@ -81,7 +81,7 @@ The GitHub Actions workflow runs pytest and a short CLI pass on Windows and Ubun
 
 ## Public test set · real sentence embeddings
 
-This separate experiment uses the [BEIR SciFact archive](https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip), [SciFact project](https://github.com/allenai/scifact), [BEIR evaluation project](https://github.com/beir-cellar/beir) and [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41). See [scifact-report.json](scifact-report.json) for the compact results. The public section in Streamlit displays this file. Its radio buttons select measured runs. The API and teaching sliders still use the small offline corpus.
+This separate experiment uses the [BEIR SciFact archive](https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip), [SciFact project](https://github.com/allenai/scifact), [BEIR evaluation project](https://github.com/beir-cellar/beir) and [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41). See [scifact-report.json](scifact-report.json) for the compact results. Benchmark displays this file. Its radio buttons switch metrics. The API and Playground use the small offline corpus.
 
 ### Reproduce on Windows
 
@@ -127,4 +127,5 @@ All three engines returned the same top-ten sets on every question. NumPy and FA
 Median / p95 milliseconds for warm full retrieval on a Ryzen 5 3500U were 1.98 / 3.61 for NumPy, 2.61 / 4.52 for FAISS and 7.89 / 11.97 for USearch. The document matrix occupied 7,961,088 bytes before index overhead.
 
 After running the encoder, use `& $real verify_scifact.py scifact-local.json` to check norms and independently recompute the nine rows with dense matrix multiplication. The saved report passed this check. Linux wheel resolution passed a dry run. Docker build and runtime checks remain pending on a Docker-capable host.
+
 

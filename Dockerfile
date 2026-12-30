@@ -7,3 +7,4 @@ COPY *.py report.json scifact-report.json ./
 EXPOSE 8501 8000
 CMD ["streamlit", "run", "dashboard.py", "--server.address=0.0.0.0", "--server.headless=true"]
 
+COPY .streamlit/config.toml .streamlit/config.toml

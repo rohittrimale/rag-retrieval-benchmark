@@ -3,3 +3,4 @@
 !report.json
 !requirements.txt
 !scifact-report.json
+!.streamlit/config.toml
